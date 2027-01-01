@@ -95,6 +95,7 @@ public class Local {
      */
     public void stop() throws Exception {
         if (pid != 0) {
+            validateStopAccessKey(startOptions);
             makeCommand(startOptions, "stop");
             proc = runCommand(command);
             proc.waitFor();
@@ -107,6 +108,7 @@ public class Local {
     * @param options Options supplied for the Local instance
     **/
     public void stop(Map<String, String> options) throws Exception {
+        validateStopAccessKey(options);
         LocalBinary lb;
         if (options.get("binarypath") != null) {
             lb = new LocalBinary(options.get("binarypath"), options.get("key"));
@@ -118,6 +120,13 @@ public class Local {
         proc = runCommand(command);
         proc.waitFor();
         pid = 0;
+    }
+
+    private static void validateStopAccessKey(Map<String, String> options) throws LocalException {
+        String key = options == null ? null : options.get("key");
+        if (key == null || key.trim().isEmpty()) {
+            throw new LocalException("BrowserStack access key is required to stop Local. Set the 'key' option.");
+        }
     }
 
     /**
